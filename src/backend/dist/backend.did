@@ -1,0 +1,123 @@
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfile = 
+ record {
+   name: text;
+   profileImageBlob: opt ExternalBlob;
+ };
+type UserId = principal;
+type Timestamp = int;
+type HistoryEntry = 
+ record {
+   contentId: ContentId;
+   viewedAt: Timestamp;
+ };
+type FaqItem = 
+ record {
+   answer: text;
+   createdAt: Timestamp;
+   id: FaqId;
+   question: text;
+ };
+type FaqId = nat;
+type ExternalBlob = blob;
+type DownloadEntry = 
+ record {
+   contentId: ContentId;
+   downloadedAt: Timestamp;
+ };
+type CreateFaqInput = 
+ record {
+   answer: text;
+   question: text;
+ };
+type CreateContentInput = 
+ record {
+   author: text;
+   contentType: ContentType;
+   coverImageBlob: opt ExternalBlob;
+   fullText: text;
+   title: text;
+ };
+type ContentType = 
+ variant {
+   dua;
+   poetry;
+   song;
+ };
+type ContentPublic = 
+ record {
+   author: text;
+   contentType: ContentType;
+   coverImageBlob: opt ExternalBlob;
+   downloadCount: nat;
+   fullText: text;
+   id: ContentId;
+   likeCount: nat;
+   title: text;
+   uploadedAt: Timestamp;
+ };
+type ContentId = nat;
+service : {
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  _initializeAccessControl: () -> ();
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  assignRole: (user: UserId, role: UserRole) -> ();
+  createContent: (input: CreateContentInput) -> (ContentPublic);
+  createFaq: (input: CreateFaqInput) -> (FaqItem);
+  deleteContent: (id: ContentId) -> ();
+  deleteFaq: (id: FaqId) -> ();
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getContent: (id: ContentId) -> (opt ContentPublic) query;
+  getDownloads: () -> (vec DownloadEntry) query;
+  getFaq: (id: FaqId) -> (opt FaqItem) query;
+  getHistory: () -> (vec HistoryEntry) query;
+  getLikedContentIds: () -> (vec ContentId) query;
+  getUserProfile: (userId: UserId) -> (opt UserProfile) query;
+  isCallerAdmin: () -> (bool) query;
+  isContentLiked: (id: ContentId) -> (bool) query;
+  likeContent: (id: ContentId) -> ();
+  listContents: () -> (vec ContentPublic) query;
+  listFaqs: () -> (vec FaqItem) query;
+  recordDownload: (id: ContentId) -> ();
+  recordView: (id: ContentId) -> ();
+  saveCallerProfileImage: ("blob": ExternalBlob) -> ();
+  saveCallerUserProfile: (name: text) -> ();
+  setCallerAsAdmin: (pin: text) -> (variant {
+                                      err: text;
+                                      ok;
+                                    });
+  unlikeContent: (id: ContentId) -> ();
+  updateContent: (id: ContentId, input: CreateContentInput) ->
+   (variant {
+      err: text;
+      ok: ContentPublic;
+    });
+  updateFaq: (id: FaqId, input: CreateFaqInput) -> (opt FaqItem);
+}

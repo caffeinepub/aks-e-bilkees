@@ -1,0 +1,127 @@
+// Version: 1.0.0
+type ContentId__868183611 = Nat;
+type ContentType__790066569 = {#dua; #poetry; #song};
+type Content__476184784 =
+  {
+    author : Text;
+    contentType : ContentType__790066569;
+    coverImageBlob : ?ExternalBlob__24582259;
+    var downloadCount : Nat;
+    fullText : Text;
+    id : ContentId__868183611;
+    var likeCount : Nat;
+    title : Text;
+    uploadedAt : Timestamp__301639476
+  };
+type Data__159895909<T> = {var count : Nat__490723111; elements : [var ?T]};
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type DownloadEntry__154037237 =
+  {contentId : ContentId__868183611; downloadedAt : Timestamp__301639476};
+type ExternalBlob__24582259 = Blob;
+type FaqId__519857278 = Nat;
+type FaqItem__818634702 =
+  {
+    answer : Text;
+    createdAt : Timestamp__301639476;
+    id : FaqId__519857278;
+    question : Text
+  };
+type HistoryEntry__876327064 =
+  {contentId : ContentId__868183611; viewedAt : Timestamp__301639476};
+type Internal__667636161<T> =
+  {children : [var ?Node__92254746<T>]; data : Data__159895909<T>};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__520550824<T> = {data : Data__159895909<T>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type List__415060402<T> = List__790383201<T>;
+type List__790383201<T> =
+  {
+    var blockIndex : Nat__490723111;
+    var blocks : [var [var ?T]];
+    var elementIndex : Nat__490723111
+  };
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type Node__92254746<T> =
+  {#internal : Internal__667636161<T>; #leaf : Leaf__520550824<T>};
+type Set__532252804<T> = Set__710576254<T>;
+type Set__710576254<T> =
+  {var root : Node__92254746<T>; var size : Nat__490723111};
+type Timestamp__301639476 = Int;
+type UserId__158757552 = Principal;
+type UserProfile__446616884 =
+  {name : Text; profileImageBlob : ?ExternalBlob__24582259};
+type UserRole__1054455867 = {#admin; #guest; #user};
+actor {
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__1054455867>
+    };
+  stable contentItems :
+    {
+      var root : Node__46230540<ContentId__868183611, Content__476184784>;
+      var size : Nat__490723111
+    };
+  stable contentNextId :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Nat]];
+      var elementIndex : Nat__490723111
+    };
+  stable contentState :
+    {
+      contents : Map__605269027<ContentId__868183611, Content__476184784>;
+      nextId : List__415060402<Nat>
+    };
+  stable faqItems :
+    {
+      var root : Node__46230540<FaqId__519857278, FaqItem__818634702>;
+      var size : Nat__490723111
+    };
+  stable faqNextId :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Nat]];
+      var elementIndex : Nat__490723111
+    };
+  stable faqState :
+    {
+      items : Map__605269027<FaqId__519857278, FaqItem__818634702>;
+      nextId : List__415060402<Nat>
+    };
+  stable userDownloads :
+    {
+      var root :
+        Node__46230540<UserId__158757552,
+                        List__415060402<DownloadEntry__154037237>>;
+      var size : Nat__490723111
+    };
+  stable userHistory :
+    {
+      var root :
+        Node__46230540<UserId__158757552,
+                        List__415060402<HistoryEntry__876327064>>;
+      var size : Nat__490723111
+    };
+  stable userLikes :
+    {
+      var root :
+        Node__46230540<UserId__158757552,
+                        Set__532252804<ContentId__868183611>>;
+      var size : Nat__490723111
+    };
+  stable userProfiles :
+    {
+      var root : Node__46230540<UserId__158757552, UserProfile__446616884>;
+      var size : Nat__490723111
+    }
+};
